@@ -1,9 +1,9 @@
 ﻿
-## 🌐 Live Code Showcase
+## Live Device Dashboard
 
 **Public URL:** https://wattwise-showcase.vercel.app
 
-Browse all source files interactively — no login required.
+Connect a WattWise FastAPI backend and ESP32 to view live hardware readings. Configure the backend URL and the device ID on the page. The hosted HTTPS dashboard requires a backend that is publicly reachable over HTTPS; a local HTTP backend can be used from a dashboard served over local HTTP.
 
 ---
 
@@ -90,19 +90,18 @@ wattwise_dashboard/
 
 ## 4. Running the Application
 
-Open **two terminals** inside `wattwise_dashboard/`:
+Start the backend from `wattwise_dashboard/`:
 
-**Terminal 1 â€” Start FastAPI Backend (bind to `0.0.0.0` so ESP32 can connect over LAN):**
 ```bash
 uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
-**Terminal 2 â€” Start Streamlit Dashboard:**
+For the simple live device monitor, open `http://localhost:8000` on the computer running the backend, or `http://<laptop-lan-ip>:8000` on another device on the same Wi-Fi network. The dashboard connects to this backend automatically. For the full analytics dashboard, start Streamlit separately:
+
 ```bash
 streamlit run frontend/app.py
 ```
-
-Open your browser to `http://localhost:8501`.
+Then open `http://localhost:8501`.
 
 ---
 

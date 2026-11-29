@@ -275,19 +275,25 @@ def log_control_event(
 
 
 def get_latest_reading(
-    db_path: Optional[Path] = None, data_source: Optional[str] = None
+    db_path: Optional[Path] = None,
+    data_source: Optional[str] = None,
+    device_id: Optional[str] = None,
 ) -> Optional[Dict[str, Any]]:
-    """Return the latest reading row (optionally filtered by data_source)."""
+    """Return the latest reading row, optionally filtered by source and device."""
     with db_session(db_path) as conn:
+        clauses: List[str] = []
+        params: List[Any] = []
         if data_source:
-            row = conn.execute(
-                "SELECT * FROM readings WHERE data_source = ? ORDER BY timestamp DESC, id DESC LIMIT 1",
-                (data_source,),
-            ).fetchone()
-        else:
-            row = conn.execute(
-                "SELECT * FROM readings ORDER BY timestamp DESC, id DESC LIMIT 1"
-            ).fetchone()
+            clauses.append("data_source = ?")
+            params.append(data_source)
+        if device_id:
+            clauses.append("device_id = ?")
+            params.append(device_id)
+        where_sql = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+        row = conn.execute(
+            f"SELECT * FROM readings {where_sql} ORDER BY timestamp DESC, id DESC LIMIT 1",
+            params,
+        ).fetchone()
         if not row:
             return None
         d = dict(row)

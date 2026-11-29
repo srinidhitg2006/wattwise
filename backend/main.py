@@ -14,6 +14,7 @@ from typing import Any, Dict, List, Optional
 
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 
 from backend.ai_engine import WattWiseAIEngine
 from backend.analytics import (
@@ -498,6 +499,12 @@ def _active_source(requested: str = "auto") -> str:
 # Required Core Endpoints
 # ---------------------------------------------------------------------------
 
+@app.get("/", include_in_schema=False)
+def get_dashboard() -> FileResponse:
+    """Serve the live dashboard from the same LAN origin as the API."""
+    dashboard_path = Path(__file__).resolve().parents[1] / "web_showcase" / "index.html"
+    return FileResponse(dashboard_path)
+
 
 @app.post("/readings")
 def post_readings(payload: ReadingIn) -> Dict[str, Any]:
@@ -506,15 +513,20 @@ def post_readings(payload: ReadingIn) -> Dict[str, Any]:
 
 
 @app.get("/latest")
-def get_latest(source: str = Query(default="auto")) -> Dict[str, Any]:
+def get_latest(
+    source: str = Query(default="auto"),
+    device_id: Optional[str] = Query(default=None, min_length=1, max_length=64),
+) -> Dict[str, Any]:
     """Return latest sensor reading, control state, connection status, and latest alerts."""
     resolved = _active_source(source)
-    reading = get_latest_reading(DB_PATH, data_source=resolved)
+    reading = get_latest_reading(DB_PATH, data_source=resolved, device_id=device_id)
     if reading is None and source == "auto":
-        reading = get_latest_reading(DB_PATH)
+        reading = get_latest_reading(DB_PATH, device_id=device_id)
 
     control = get_control_state(DB_PATH)
-    hw_latest = get_latest_reading(DB_PATH, data_source="hardware")
+    hw_latest = get_latest_reading(
+        DB_PATH, data_source="hardware", device_id=device_id
+    )
     esp32_connected = False
     hw_age_sec: Optional[float] = None
     if hw_latest:

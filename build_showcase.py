@@ -1,4 +1,4 @@
-"""Generate a self-contained, interactive WattWise Code Showcase & Explorer static website."""
+"""Generate the optional WattWise source explorer without replacing the device dashboard."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 OUT_DIR = ROOT / "web_showcase"
-OUT_FILE = OUT_DIR / "index.html"
+OUT_FILE = OUT_DIR / "source-explorer.html"
 
 INCLUDE_DIRS = ["backend", "frontend", "esp32_firmware", "tests", ".streamlit"]
 INCLUDE_FILES = ["README.md", "requirements.txt"]

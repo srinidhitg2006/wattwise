@@ -99,6 +99,24 @@ class TestWattWiseSuite(unittest.TestCase):
         r_neg = self.client.post("/readings", json=bad)
         self.assertEqual(r_neg.status_code, 422)
 
+    def test_dashboard_and_device_filtered_hardware_readings(self):
+        dashboard = self.client.get("/")
+        self.assertEqual(dashboard.status_code, 200)
+        self.assertIn("WattWise | Device monitor", dashboard.text)
+
+        payload = _sample_reading(datetime.now(timezone.utc).isoformat())
+        self.client.post("/readings", json=payload)
+
+        matching = self.client.get(
+            "/latest", params={"source": "hardware", "device_id": "esp32_test"}
+        )
+        self.assertEqual(matching.json()["reading"]["device_id"], "esp32_test")
+
+        missing = self.client.get(
+            "/latest", params={"source": "hardware", "device_id": "other_device"}
+        )
+        self.assertIsNone(missing.json()["reading"])
+
     def test_missing_sensor_not_treated_as_zero_and_health_reported(self):
         now = datetime.now(timezone.utc).isoformat()
         payload = _sample_reading(now, temp=None)
