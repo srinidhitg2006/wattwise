@@ -1,0 +1,10 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+*.db-journal
+models/*.joblib
+models/*.json
+.streamlit/secrets.toml

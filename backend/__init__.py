@@ -1,0 +1,1 @@
+"""WattWise FastAPI Backend Package."""

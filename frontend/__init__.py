@@ -1,0 +1,1 @@
+"""WattWise Streamlit Frontend Package."""
